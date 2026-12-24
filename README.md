@@ -4,7 +4,8 @@ iOS posture checker for **squats** and **deadlifts** using Apple's VisionKit.
 
 ## Features
 
-- **Side-View Overlay** - Uses Apple's VisionKit to draw an overlay, maps specific joint points and then draws a line between those points.  Knee point is adjusted up slightly to measure top of knee <-> hip instead of strictly knee <-> hip.
+- **Side-View Overlay** - Uses Apple's VisionKit to draw an overlay, maps specific joint points and then draws a line between those points.  
+  - Knee point is adjusted up slightly to measure top of knee <-> hip instead of strictly knee <-> hip.
 - **Squat Form**
   - **Depth**: Compares hip height against the estimated **top of the knee** (turns green once aligned at or below parallel).
   - **Balance & Torso**: Tracks shoulder <-> mid foot points to make sure you are maintaining a good balance through the squat.
