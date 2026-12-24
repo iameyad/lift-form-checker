@@ -1,4 +1,4 @@
-# FormChecker
+# Lift Form Checker
 
 iOS posture checker for **squats** and **deadlifts** using Apple's VisionKit.
 
