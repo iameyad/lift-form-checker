@@ -7,6 +7,7 @@ import Foundation
 import Testing
 @testable import FormChecker
 
+@Suite(.serialized)
 struct OverlayCompositorTests {
 
     private func makeBGRAPixelBuffer(width: Int, height: Int) -> CVPixelBuffer {
@@ -51,6 +52,9 @@ struct OverlayCompositorTests {
     @Test func compositorDrawsVisionUpperLeftInTopLeftPixelRowAndMirrorsForFrontCamera() {
         let width = 400
         let height = 400
+        let size = CGSize(width: width, height: height)
+        let renderer = OverlayBitmapRenderer()
+        let ciContext = CIContext()
 
         // Vision point (0.25, 0.80) = left quarter, top 20% of upright image.
         let eval = FormEvaluation(
@@ -66,18 +70,33 @@ struct OverlayCompositorTests {
             status: .good("Good Squat Form")
         )
 
-        // 1. Unmirrored (back camera): dot must land at col = 100 (25%), top row = 80 (20% from top)
+        let blackBackground = CIImage(color: CIColor(red: 0, green: 0, blue: 0, alpha: 1))
+            .cropped(to: CGRect(origin: .zero, size: size))
+
+        // 1. Unmirrored (back camera): GPU-composited dot must land at col = 100 (25%), top row = 80 (20% from top)
         let backBuffer = makeBGRAPixelBuffer(width: width, height: height)
-        OverlayCompositor.draw(evaluation: eval, into: backBuffer, mirrored: false)
+        let backOverlay = renderer.makeOverlayCIImage(evaluation: eval, targetSize: size, mirrored: false)!
+        ciContext.render(
+            backOverlay.composited(over: blackBackground),
+            to: backBuffer,
+            bounds: CGRect(origin: .zero, size: size),
+            colorSpace: CGColorSpaceCreateDeviceRGB()
+        )
 
         let topLeft = rgb(atCol: 100, row: 80, in: backBuffer)
         let bottomLeft = rgb(atCol: 100, row: 320, in: backBuffer)
         #expect(topLeft.1 > 180, "Expected bright green at top-left (100, 80), got \(topLeft)")
         #expect(bottomLeft.1 < 20, "Expected black at bottom-left (100, 320), got \(bottomLeft)")
 
-        // 2. Mirrored (front camera): dot must land at col = 300 (75%), top row = 80 (20% from top)
+        // 2. Mirrored (front camera): GPU-composited dot must land at col = 300 (75%), top row = 80 (20% from top)
         let frontBuffer = makeBGRAPixelBuffer(width: width, height: height)
-        OverlayCompositor.draw(evaluation: eval, into: frontBuffer, mirrored: true)
+        let frontOverlay = renderer.makeOverlayCIImage(evaluation: eval, targetSize: size, mirrored: true)!
+        ciContext.render(
+            frontOverlay.composited(over: blackBackground),
+            to: frontBuffer,
+            bounds: CGRect(origin: .zero, size: size),
+            colorSpace: CGColorSpaceCreateDeviceRGB()
+        )
 
         let topRight = rgb(atCol: 300, row: 80, in: frontBuffer)
         let unmirroredSpot = rgb(atCol: 100, row: 80, in: frontBuffer)
@@ -146,5 +165,33 @@ struct OverlayCompositorTests {
         let naturalSize = try await track.load(.naturalSize)
         #expect(abs(naturalSize.width - 360) < 1)
         #expect(abs(naturalSize.height - 640) < 1)
+    }
+
+    @Test func inMemoryWarmUpCreatesNoTempFilesAndOrphanCleanupRemovesStaleRecordings() async throws {
+        let tmpDir = FileManager.default.temporaryDirectory
+        let staleURL = tmpDir.appendingPathComponent("FormCheck-stale-crash-test.mov")
+        try Data("stale".utf8).write(to: staleURL)
+        #expect(FileManager.default.fileExists(atPath: staleURL.path))
+
+        let recorder = OverlayVideoRecorder()
+        recorder.cleanupOrphanedTempFiles()
+
+        let sample = makeBGRAPixelBuffer(width: 640, height: 360)
+        recorder.warmUpIfNeeded(
+            samplePixelBuffer: sample,
+            orientation: .right,
+            mirrored: false,
+            orientedSize: CGSize(width: 360, height: 640)
+        )
+
+        // Allow async writer queue tasks to complete
+        try await Task.sleep(for: .milliseconds(250))
+
+        #expect(!FileManager.default.fileExists(atPath: staleURL.path))
+        let remaining = (try? FileManager.default.contentsOfDirectory(
+            at: tmpDir,
+            includingPropertiesForKeys: nil
+        )) ?? []
+        #expect(!remaining.contains { $0.lastPathComponent.hasPrefix("FormCheck-") && $0.pathExtension == "mov" })
     }
 }

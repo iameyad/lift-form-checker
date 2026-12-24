@@ -7,49 +7,96 @@ import Foundation
 import ImageIO
 import Photos
 import Synchronization
+import VideoToolbox
 
 private struct SendableBox<Value>: @unchecked Sendable {
     let value: Value
 }
 
-/// Draws `FormEvaluation` skeleton lines and joint dots directly onto an upright
-/// 32BGRA `CVPixelBuffer` so recorded videos have the exact live overlay baked in.
-enum OverlayCompositor {
-    static func draw(
+/// Renders `FormEvaluation` skeleton lines and joint dots onto a lightweight, reusable
+/// transparent offscreen bitmap (`CGContext`) so the result can be composited onto the
+/// camera `CIImage` entirely on the GPU — eliminating per-frame CPU locks and cache
+/// flushes on the full-resolution `AVAssetWriter` `IOSurface`.
+final class OverlayBitmapRenderer {
+    private var context: CGContext?
+    private var pixelWidth: Int = 0
+    private var pixelHeight: Int = 0
+
+    /// Renders `evaluation` into a transparent `CIImage` scaled to `targetSize` (in pixels).
+    /// Returns `nil` when there are no segments or nodes to draw.
+    func makeOverlayCIImage(
         evaluation: FormEvaluation,
-        into pixelBuffer: CVPixelBuffer,
+        targetSize: CGSize,
         mirrored: Bool
-    ) {
-        guard !evaluation.segments.isEmpty || !evaluation.nodes.isEmpty else { return }
+    ) -> CIImage? {
+        guard !evaluation.segments.isEmpty || !evaluation.nodes.isEmpty else { return nil }
+        guard targetSize.width >= 2, targetSize.height >= 2 else { return nil }
 
-        CVPixelBufferLockBaseAddress(pixelBuffer, [])
-        defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, []) }
+        // Render overlay at half resolution (e.g. 360x640 for 720x1280) — 4× less memory
+        // and clear/rasterization time, then scale smoothly on the GPU during compositing.
+        let renderScale: CGFloat = 0.5
+        let w = max(2, Int((targetSize.width * renderScale).rounded()))
+        let h = max(2, Int((targetSize.height * renderScale).rounded()))
 
-        guard let baseAddress = CVPixelBufferGetBaseAddress(pixelBuffer) else { return }
-        let width = CVPixelBufferGetWidth(pixelBuffer)
-        let height = CVPixelBufferGetHeight(pixelBuffer)
-        let bytesPerRow = CVPixelBufferGetBytesPerRow(pixelBuffer)
+        guard let ctx = ensureContext(width: w, height: h) else { return nil }
+
+        ctx.clear(CGRect(x: 0, y: 0, width: w, height: h))
+        OverlayCompositor.draw(
+            evaluation: evaluation,
+            into: ctx,
+            width: CGFloat(w),
+            height: CGFloat(h),
+            mirrored: mirrored
+        )
+
+        guard let cgImage = ctx.makeImage() else { return nil }
+        let scaleX = targetSize.width / CGFloat(w)
+        let scaleY = targetSize.height / CGFloat(h)
+        return CIImage(cgImage: cgImage)
+            .transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
+    }
+
+    private func ensureContext(width: Int, height: Int) -> CGContext? {
+        if let context, pixelWidth == width, pixelHeight == height {
+            return context
+        }
 
         let bitmapInfo =
             CGBitmapInfo.byteOrder32Little.rawValue
             | CGImageAlphaInfo.premultipliedFirst.rawValue
 
-        guard let context = CGContext(
-            data: baseAddress,
+        guard let ctx = CGContext(
+            data: nil,
             width: width,
             height: height,
             bitsPerComponent: 8,
-            bytesPerRow: bytesPerRow,
+            bytesPerRow: width * 4,
             space: CGColorSpaceCreateDeviceRGB(),
             bitmapInfo: bitmapInfo
         ) else {
-            return
+            return nil
         }
 
-        let w = CGFloat(width)
-        let h = CGFloat(height)
-        // Scale stroke thickness proportionally so 720p & 1080p look crisp and consistent
-        let scale = max(1.0, min(w, h) / 400.0)
+        self.context = ctx
+        self.pixelWidth = width
+        self.pixelHeight = height
+        return ctx
+    }
+}
+
+/// CoreGraphics drawing primitives shared for GPU overlay compositing and direct pixel-buffer tests.
+enum OverlayCompositor {
+    static func draw(
+        evaluation: FormEvaluation,
+        into context: CGContext,
+        width w: CGFloat,
+        height h: CGFloat,
+        mirrored: Bool
+    ) {
+        guard !evaluation.segments.isEmpty || !evaluation.nodes.isEmpty else { return }
+
+        // Scale stroke thickness proportionally so 720p, 1080p, and half-res overlays match cleanly
+        let scale = max(0.5, min(w, h) / 400.0)
 
         func canvasPoint(_ visionPoint: CGPoint) -> CGPoint {
             let nx = mirrored ? (1.0 - visionPoint.x) : visionPoint.x
@@ -148,22 +195,26 @@ enum OverlayCompositor {
 }
 
 /// Thread-safe `AVAssetWriter` + `AVAssetWriterInputPixelBufferAdaptor` recorder
-/// that bakes the live green/red skeleton overlay directly into each recorded video frame.
+/// that composites the live green/red skeleton overlay on the GPU and writes hardware H.264.
 final class OverlayVideoRecorder: @unchecked Sendable {
-    /// Utility QoS ensures video encoding never preempts `.userInteractive` live Vision tracking.
+    private static let tempFilePrefix = "FormCheck-"
+
+    /// `.userInitiated` keeps encoder spin-up on performance cores instead of stalling on E-cores.
     private let writerQueue = DispatchQueue(
         label: "dev.iameyad.formchecker.writer",
-        qos: .utility
+        qos: .userInitiated
     )
     /// Disabling intermediate caching prevents Metal texture-pool spikes when recording starts.
     private let ciContext = CIContext(options: [
         .useSoftwareRenderer: false,
         .cacheIntermediates: false,
     ])
+    private let overlayRenderer = OverlayBitmapRenderer()
 
     private struct GateState: Sendable {
         var isAcceptingFrames = false
         var isFrameInFlight = false
+        var hasScheduledWarmUp = false
     }
 
     private let gate = Mutex(GateState())
@@ -176,41 +227,59 @@ final class OverlayVideoRecorder: @unchecked Sendable {
     private var targetSize: CGSize = .zero
     private var hasStartedSession = false
     private var lastAppendedPTS: CMTime = .invalid
-    private var hasWarmedUp = false
 
-    /// Pre-compiles CoreImage's Metal YUV->BGRA shaders off the main thread during camera
-    /// startup so tapping Record never triggers a shader-compilation stall.
-    func warmUp() {
+    /// Sweeps any orphaned temporary recording files left behind if the app was previously
+    /// terminated or crashed mid-recording.
+    func cleanupOrphanedTempFiles() {
+        writerQueue.async {
+            let tmpDir = FileManager.default.temporaryDirectory
+            guard let files = try? FileManager.default.contentsOfDirectory(
+                at: tmpDir,
+                includingPropertiesForKeys: nil,
+                options: .skipsHiddenFiles
+            ) else {
+                return
+            }
+            for url in files where url.lastPathComponent.hasPrefix(Self.tempFilePrefix)
+                && url.pathExtension == "mov"
+            {
+                try? FileManager.default.removeItem(at: url)
+            }
+        }
+    }
+
+    /// Runs a one-time, **zero-disk-file** warm-up using the first real camera `CVPixelBuffer`
+    /// so the exact IOSurface/BT.709 Metal shaders, overlay compositing kernel, and VideoToolbox
+    /// hardware H.264 encoder are already warm before the user ever taps Record.
+    func warmUpIfNeeded(
+        samplePixelBuffer: CVPixelBuffer,
+        orientation: CGImagePropertyOrientation,
+        mirrored: Bool,
+        orientedSize: CGSize
+    ) {
+        let shouldWarm = gate.withLock { state -> Bool in
+            guard !state.hasScheduledWarmUp else { return false }
+            state.hasScheduledWarmUp = true
+            return true
+        }
+        guard shouldWarm else { return }
+
+        let bufferBox = SendableBox(value: samplePixelBuffer)
         writerQueue.async { [weak self] in
-            guard let self, !self.hasWarmedUp else { return }
-            self.hasWarmedUp = true
-
-            var srcBuffer: CVPixelBuffer?
-            var dstBuffer: CVPixelBuffer?
-            CVPixelBufferCreate(
-                kCFAllocatorDefault, 16, 16,
-                kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, nil, &srcBuffer
-            )
-            CVPixelBufferCreate(
-                kCFAllocatorDefault, 16, 16,
-                kCVPixelFormatType_32BGRA, nil, &dstBuffer
-            )
-            guard let srcBuffer, let dstBuffer else { return }
-            let image = CIImage(cvPixelBuffer: srcBuffer).oriented(.right)
-            self.ciContext.render(
-                image,
-                to: dstBuffer,
-                bounds: CGRect(x: 0, y: 0, width: 16, height: 16),
-                colorSpace: CGColorSpaceCreateDeviceRGB()
+            self?.performInMemoryWarmUp(
+                samplePixelBuffer: bufferBox.value,
+                orientation: orientation,
+                mirrored: mirrored,
+                orientedSize: orientedSize
             )
         }
     }
 
-    /// Asynchronously prepares `AVAssetWriter` and its hardware H.264 `VTCompressionSession`
-    /// before accepting frames, preventing camera buffer stalls when Record is pressed.
+    /// Asynchronously prepares `AVAssetWriter` before accepting frames, preventing
+    /// main-thread or camera-pool stalls when Record is pressed.
     func start(orientedSize: CGSize) {
         let tempURL = FileManager.default.temporaryDirectory
-            .appendingPathComponent("FormCheck-\(UUID().uuidString).mov")
+            .appendingPathComponent("\(Self.tempFilePrefix)\(UUID().uuidString).mov")
 
         gate.withLock { state in
             state.isAcceptingFrames = false
@@ -322,6 +391,107 @@ final class OverlayVideoRecorder: @unchecked Sendable {
 
     // MARK: - Writer Queue Internals
 
+    private func performInMemoryWarmUp(
+        samplePixelBuffer: CVPixelBuffer,
+        orientation: CGImagePropertyOrientation,
+        mirrored: Bool,
+        orientedSize: CGSize
+    ) {
+        let evenWidth = max(2, Int(orientedSize.width.rounded()) & ~1)
+        let evenHeight = max(2, Int(orientedSize.height.rounded()) & ~1)
+        let size = CGSize(width: evenWidth, height: evenHeight)
+
+        // 1. Allocate an IOSurface-backed 32BGRA buffer matching AVAssetWriter's real pool format
+        let attrs: [String: Any] = [
+            kCVPixelBufferPixelFormatTypeKey as String: Int(kCVPixelFormatType_32BGRA),
+            kCVPixelBufferWidthKey as String: evenWidth,
+            kCVPixelBufferHeightKey as String: evenHeight,
+            kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: Any],
+        ]
+        var dstBufferRef: CVPixelBuffer?
+        guard CVPixelBufferCreate(
+            kCFAllocatorDefault,
+            evenWidth,
+            evenHeight,
+            kCVPixelFormatType_32BGRA,
+            attrs as CFDictionary,
+            &dstBufferRef
+        ) == kCVReturnSuccess,
+            let dstBuffer = dstBufferRef
+        else {
+            return
+        }
+
+        // 2. Render the real camera IOSurface + a dummy overlay through CoreImage (compiles exact Metal shaders)
+        let dummyEval = FormEvaluation(
+            exercise: .squat,
+            activeSide: .left,
+            facing: .left,
+            captureRotationDegrees: 90,
+            segments: [
+                SkeletonSegment(
+                    id: "warmup",
+                    start: CGPoint(x: 0.4, y: 0.4),
+                    end: CGPoint(x: 0.6, y: 0.6),
+                    quality: .good
+                )
+            ],
+            nodes: [
+                SkeletonNode(id: "warmup", location: CGPoint(x: 0.5, y: 0.5), quality: .good)
+            ],
+            activeIssues: [],
+            status: .waiting
+        )
+
+        renderCompositedFrame(
+            cameraBuffer: samplePixelBuffer,
+            orientation: orientation,
+            mirrored: mirrored,
+            evaluation: dummyEval,
+            targetSize: size,
+            into: dstBuffer
+        )
+
+        // 3. Spin up an in-memory hardware H.264 VTCompressionSession and encode 1 frame (zero temp files)
+        var sessionRef: VTCompressionSession?
+        let createStatus = VTCompressionSessionCreate(
+            allocator: kCFAllocatorDefault,
+            width: Int32(evenWidth),
+            height: Int32(evenHeight),
+            codecType: kCMVideoCodecType_H264,
+            encoderSpecification: nil,
+            imageBufferAttributes: attrs as CFDictionary,
+            compressedDataAllocator: nil,
+            outputCallback: nil,
+            refcon: nil,
+            compressionSessionOut: &sessionRef
+        )
+        guard createStatus == noErr, let vtSession = sessionRef else { return }
+        defer { VTCompressionSessionInvalidate(vtSession) }
+
+        VTSessionSetProperty(vtSession, key: kVTCompressionPropertyKey_RealTime, value: kCFBooleanTrue)
+        VTSessionSetProperty(vtSession, key: kVTCompressionPropertyKey_AllowFrameReordering, value: kCFBooleanFalse)
+        VTSessionSetProperty(
+            vtSession,
+            key: kVTCompressionPropertyKey_ProfileLevel,
+            value: kVTProfileLevel_H264_Main_AutoLevel
+        )
+        VTCompressionSessionPrepareToEncodeFrames(vtSession)
+
+        let pts = CMTime(value: 0, timescale: 30)
+        VTCompressionSessionEncodeFrame(
+            vtSession,
+            imageBuffer: dstBuffer,
+            presentationTimeStamp: pts,
+            duration: CMTime(value: 1, timescale: 30),
+            frameProperties: nil,
+            infoFlagsOut: nil
+        ) { _, _, _ in
+            // In-memory warm-up frame discarded immediately without touching disk.
+        }
+        VTCompressionSessionCompleteFrames(vtSession, untilPresentationTimeStamp: .invalid)
+    }
+
     private func writeFrame(
         pixelBuffer: CVPixelBuffer,
         orientation: CGImagePropertyOrientation,
@@ -363,15 +533,37 @@ final class OverlayVideoRecorder: @unchecked Sendable {
             return
         }
 
-        // Orient and optionally mirror camera image into target output buffer dimensions
-        var image = CIImage(cvPixelBuffer: pixelBuffer).oriented(orientation)
+        // Composite camera + skeleton overlay completely on the GPU into `outputBuffer`
+        // (never locks the full-resolution IOSurface on the CPU).
+        renderCompositedFrame(
+            cameraBuffer: pixelBuffer,
+            orientation: orientation,
+            mirrored: mirrored,
+            evaluation: evaluation,
+            targetSize: targetSize,
+            into: outputBuffer
+        )
+
+        if adaptor.append(outputBuffer, withPresentationTime: presentationTime) {
+            lastAppendedPTS = presentationTime
+        }
+    }
+
+    private func renderCompositedFrame(
+        cameraBuffer: CVPixelBuffer,
+        orientation: CGImagePropertyOrientation,
+        mirrored: Bool,
+        evaluation: FormEvaluation,
+        targetSize: CGSize,
+        into outputBuffer: CVPixelBuffer
+    ) {
+        var image = CIImage(cvPixelBuffer: cameraBuffer).oriented(orientation)
         if mirrored {
             image = image.transformed(
                 by: CGAffineTransform(scaleX: -1, y: 1)
                     .translatedBy(x: -image.extent.width, y: 0)
             )
         }
-        // Normalize origin to (0, 0)
         if image.extent.origin != .zero {
             image = image.transformed(
                 by: CGAffineTransform(
@@ -381,7 +573,6 @@ final class OverlayVideoRecorder: @unchecked Sendable {
             )
         }
 
-        // Match locked video dimensions cleanly (handles odd rounding or mid-clip rotation)
         if abs(image.extent.width - targetSize.width) > 0.5
             || abs(image.extent.height - targetSize.height) > 0.5
         {
@@ -390,19 +581,21 @@ final class OverlayVideoRecorder: @unchecked Sendable {
             image = image.transformed(by: CGAffineTransform(scaleX: scaleX, y: scaleY))
         }
 
-        let bounds = CGRect(origin: .zero, size: targetSize)
-        ciContext.render(image, to: outputBuffer, bounds: bounds, colorSpace: CGColorSpaceCreateDeviceRGB())
-
-        // Composite the exact green/red skeleton lines & joint dots directly onto the video frame
-        OverlayCompositor.draw(
+        if let overlay = overlayRenderer.makeOverlayCIImage(
             evaluation: evaluation,
-            into: outputBuffer,
+            targetSize: targetSize,
             mirrored: mirrored
-        )
-
-        if adaptor.append(outputBuffer, withPresentationTime: presentationTime) {
-            lastAppendedPTS = presentationTime
+        ) {
+            image = overlay.composited(over: image)
         }
+
+        let bounds = CGRect(origin: .zero, size: targetSize)
+        ciContext.render(
+            image,
+            to: outputBuffer,
+            bounds: bounds,
+            colorSpace: CGColorSpaceCreateDeviceRGB()
+        )
     }
 
     private func configureWriter(orientedSize: CGSize) -> Bool {
@@ -427,8 +620,6 @@ final class OverlayVideoRecorder: @unchecked Sendable {
                 AVVideoAverageBitRateKey: 5_000_000,
                 AVVideoExpectedSourceFrameRateKey: 30,
                 AVVideoMaxKeyFrameIntervalKey: 30,
-                // Disable B-frame reordering so real-time hardware encoding emits frames
-                // immediately without multi-frame startup buffering stalls.
                 AVVideoAllowFrameReorderingKey: false,
                 AVVideoProfileLevelKey: AVVideoProfileLevelH264MainAutoLevel,
             ],
@@ -444,8 +635,7 @@ final class OverlayVideoRecorder: @unchecked Sendable {
             kCVPixelBufferPixelFormatTypeKey as String: Int(kCVPixelFormatType_32BGRA),
             kCVPixelBufferWidthKey as String: evenWidth,
             kCVPixelBufferHeightKey as String: evenHeight,
-            kCVPixelBufferCGImageCompatibilityKey as String: true,
-            kCVPixelBufferCGBitmapContextCompatibilityKey as String: true,
+            kCVPixelBufferIOSurfacePropertiesKey as String: [:] as [String: Any],
         ]
         let adaptor = AVAssetWriterInputPixelBufferAdaptor(
             assetWriterInput: input,

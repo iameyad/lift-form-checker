@@ -286,7 +286,7 @@ final class CaptureSessionManager: NSObject {
             if !session.isRunning {
                 session.startRunning()
             }
-            self.videoRecorder.warmUp()
+            self.videoRecorder.cleanupOrphanedTempFiles()
 
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -398,6 +398,14 @@ extension CaptureSessionManager: AVCaptureVideoDataOutputSampleBufferDelegate {
             (captureDegrees == 90 || captureDegrees == 270)
             ? CGSize(width: rawH, height: rawW)
             : CGSize(width: rawW, height: rawH)
+
+        // One-time in-memory warm-up using the first real camera IOSurface (zero temp files)
+        videoRecorder.warmUpIfNeeded(
+            samplePixelBuffer: pixelBuffer,
+            orientation: orientation,
+            mirrored: isMirrored,
+            orientedSize: orientedSize
+        )
 
         let request = VNDetectHumanBodyPoseRequest()
         let handler = VNImageRequestHandler(
