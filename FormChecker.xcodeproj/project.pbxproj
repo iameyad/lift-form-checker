@@ -1,0 +1,540 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		04270B2B4774E6DF1C81C58C /* VisionToOverlayTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 652DFFB380EE0ABC495CC285 /* VisionToOverlayTransform.swift */; };
+		0993D9AA2F2543371DD50723 /* ExerciseType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30D2EC60AE9826638BD8F87E /* ExerciseType.swift */; };
+		22BA275B414B64FB2FF8AD78 /* FormEvaluation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 604A82307614E250487D7585 /* FormEvaluation.swift */; };
+		275BEA365F458AA1F8AFF3AC /* FormAnalyzerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93D3A0D75DF4467723399109 /* FormAnalyzerTests.swift */; };
+		31370DF3B2CD0EC2CA84BF9E /* LiveFormCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F020163FBB131886FFDFB28F /* LiveFormCheckView.swift */; };
+		4B5B58D7C245E2154BA6D601 /* OverlayVideoRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA1D93E50BE826ED8E0F9F71 /* OverlayVideoRecorder.swift */; };
+		78F38F8CA574B3DB195D5134 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 723FF6FD0F0D7206DB97F96E /* CameraPreviewView.swift */; };
+		7911227D80F41852DDC64954 /* CameraPermissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CBAFE794D4CD0E6B845EC9E /* CameraPermissionView.swift */; };
+		8E7D1C291D41FE4387BC8197 /* PoseSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E8E09D464DEA705C11286A0 /* PoseSnapshot.swift */; };
+		A09DB63654CD07A13E22898B /* FormAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F129F785F9DDDEEC4DBDBF /* FormAnalyzer.swift */; };
+		A6B660884DC3AEAFD024B1D0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B33AAEE76C33AA58EFFEB5C1 /* Assets.xcassets */; };
+		A73CAF3BCC26A704A9D72EAF /* FormCheckerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEA50A77FCDD66329DC724A7 /* FormCheckerApp.swift */; };
+		B43A5A2EDCA6BE4865890BB4 /* CaptureSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98AB3E6BF42CA04F40C61774 /* CaptureSessionManager.swift */; };
+		C70916ACA74A9C93D0652F92 /* SkeletonOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7609C9DD8ABE0F9EBA1DB9DE /* SkeletonOverlayView.swift */; };
+		D2B611CA3AFAA3E32DB0FEB6 /* OneEuroFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3519921B2414BAB4B674993 /* OneEuroFilter.swift */; };
+		DFCFBE7F167BAA1015059A31 /* PoseGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64968A222A234A0ACF3E2B67 /* PoseGeometryTests.swift */; };
+		F074BB46C5DA20DC950FBEA8 /* FrameThrottle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16D852B4C747CAA434EC3B8 /* FrameThrottle.swift */; };
+		F25D2C89FFA87BE70CF462E4 /* PoseGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B57978A780D4CDB5D54B4B7 /* PoseGeometry.swift */; };
+		FE87CC4C9495312BA90D4EAD /* VisionToOverlayTransformTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1BC8F74970416F1047E2C59 /* VisionToOverlayTransformTests.swift */; };
+		FEE70721676A5FB8899FBC59 /* OverlayCompositorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88ED71048C92D19D69A81677 /* OverlayCompositorTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		516C37BD8EA04794C37BC987 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 442A061BEF5E4138D0446A39 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9A911DD31C1BCAB9B1429573;
+			remoteInfo = FormChecker;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		06A791874705CE07BB86EABF /* FormCheckerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FormCheckerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		30D2EC60AE9826638BD8F87E /* ExerciseType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExerciseType.swift; sourceTree = "<group>"; };
+		604A82307614E250487D7585 /* FormEvaluation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormEvaluation.swift; sourceTree = "<group>"; };
+		64968A222A234A0ACF3E2B67 /* PoseGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseGeometryTests.swift; sourceTree = "<group>"; };
+		652DFFB380EE0ABC495CC285 /* VisionToOverlayTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionToOverlayTransform.swift; sourceTree = "<group>"; };
+		6E8E09D464DEA705C11286A0 /* PoseSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseSnapshot.swift; sourceTree = "<group>"; };
+		723FF6FD0F0D7206DB97F96E /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
+		7609C9DD8ABE0F9EBA1DB9DE /* SkeletonOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkeletonOverlayView.swift; sourceTree = "<group>"; };
+		7D485CFB95AD9F5CE8C0DD44 /* FormChecker.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FormChecker.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		88ED71048C92D19D69A81677 /* OverlayCompositorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayCompositorTests.swift; sourceTree = "<group>"; };
+		8B57978A780D4CDB5D54B4B7 /* PoseGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoseGeometry.swift; sourceTree = "<group>"; };
+		93D3A0D75DF4467723399109 /* FormAnalyzerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormAnalyzerTests.swift; sourceTree = "<group>"; };
+		98AB3E6BF42CA04F40C61774 /* CaptureSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSessionManager.swift; sourceTree = "<group>"; };
+		9CBAFE794D4CD0E6B845EC9E /* CameraPermissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPermissionView.swift; sourceTree = "<group>"; };
+		A16D852B4C747CAA434EC3B8 /* FrameThrottle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameThrottle.swift; sourceTree = "<group>"; };
+		A1BC8F74970416F1047E2C59 /* VisionToOverlayTransformTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisionToOverlayTransformTests.swift; sourceTree = "<group>"; };
+		B33AAEE76C33AA58EFFEB5C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B3F129F785F9DDDEEC4DBDBF /* FormAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormAnalyzer.swift; sourceTree = "<group>"; };
+		D3519921B2414BAB4B674993 /* OneEuroFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneEuroFilter.swift; sourceTree = "<group>"; };
+		F020163FBB131886FFDFB28F /* LiveFormCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveFormCheckView.swift; sourceTree = "<group>"; };
+		FA1D93E50BE826ED8E0F9F71 /* OverlayVideoRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayVideoRecorder.swift; sourceTree = "<group>"; };
+		FEA50A77FCDD66329DC724A7 /* FormCheckerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormCheckerApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1ABB436C1BA356F45C1C7980 = {
+			isa = PBXGroup;
+			children = (
+				1D5C1F8892295B0476A72E0A /* FormChecker */,
+				52256E39B6166FD4DDA909DE /* FormCheckerTests */,
+				411E20D76F118EA24776D582 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1D5C1F8892295B0476A72E0A /* FormChecker */ = {
+			isa = PBXGroup;
+			children = (
+				B33AAEE76C33AA58EFFEB5C1 /* Assets.xcassets */,
+				FEA50A77FCDD66329DC724A7 /* FormCheckerApp.swift */,
+				6A7A214433B3156B43687C60 /* Analysis */,
+				2FD12B96C75485D671B132C3 /* Camera */,
+				2B1684D4F8E87F399B31A44B /* Models */,
+				A86F25FDAA69CEEC2BC8F9D2 /* Views */,
+			);
+			path = FormChecker;
+			sourceTree = "<group>";
+		};
+		2B1684D4F8E87F399B31A44B /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				30D2EC60AE9826638BD8F87E /* ExerciseType.swift */,
+				604A82307614E250487D7585 /* FormEvaluation.swift */,
+				6E8E09D464DEA705C11286A0 /* PoseSnapshot.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		2FD12B96C75485D671B132C3 /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				723FF6FD0F0D7206DB97F96E /* CameraPreviewView.swift */,
+				98AB3E6BF42CA04F40C61774 /* CaptureSessionManager.swift */,
+				A16D852B4C747CAA434EC3B8 /* FrameThrottle.swift */,
+				FA1D93E50BE826ED8E0F9F71 /* OverlayVideoRecorder.swift */,
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+		411E20D76F118EA24776D582 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7D485CFB95AD9F5CE8C0DD44 /* FormChecker.app */,
+				06A791874705CE07BB86EABF /* FormCheckerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		52256E39B6166FD4DDA909DE /* FormCheckerTests */ = {
+			isa = PBXGroup;
+			children = (
+				93D3A0D75DF4467723399109 /* FormAnalyzerTests.swift */,
+				88ED71048C92D19D69A81677 /* OverlayCompositorTests.swift */,
+				64968A222A234A0ACF3E2B67 /* PoseGeometryTests.swift */,
+				A1BC8F74970416F1047E2C59 /* VisionToOverlayTransformTests.swift */,
+			);
+			path = FormCheckerTests;
+			sourceTree = "<group>";
+		};
+		6A7A214433B3156B43687C60 /* Analysis */ = {
+			isa = PBXGroup;
+			children = (
+				B3F129F785F9DDDEEC4DBDBF /* FormAnalyzer.swift */,
+				D3519921B2414BAB4B674993 /* OneEuroFilter.swift */,
+				8B57978A780D4CDB5D54B4B7 /* PoseGeometry.swift */,
+				652DFFB380EE0ABC495CC285 /* VisionToOverlayTransform.swift */,
+			);
+			path = Analysis;
+			sourceTree = "<group>";
+		};
+		A86F25FDAA69CEEC2BC8F9D2 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				9CBAFE794D4CD0E6B845EC9E /* CameraPermissionView.swift */,
+				F020163FBB131886FFDFB28F /* LiveFormCheckView.swift */,
+				7609C9DD8ABE0F9EBA1DB9DE /* SkeletonOverlayView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6CABCBE1B542A98D02DAF29F /* FormCheckerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 001C0C3BA349CD5F37BA95C8 /* Build configuration list for PBXNativeTarget "FormCheckerTests" */;
+			buildPhases = (
+				083D4B1EC66E3107A1F578C5 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5C96B19D6C29AD6BCDEF2B1C /* PBXTargetDependency */,
+			);
+			name = FormCheckerTests;
+			packageProductDependencies = (
+			);
+			productName = FormCheckerTests;
+			productReference = 06A791874705CE07BB86EABF /* FormCheckerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		9A911DD31C1BCAB9B1429573 /* FormChecker */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3EC8DB16A56F40B430CFFDFD /* Build configuration list for PBXNativeTarget "FormChecker" */;
+			buildPhases = (
+				8E0F20C43B6A0552D51BBC65 /* Sources */,
+				61CADEC7189423D092F9111C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FormChecker;
+			packageProductDependencies = (
+			);
+			productName = FormChecker;
+			productReference = 7D485CFB95AD9F5CE8C0DD44 /* FormChecker.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		442A061BEF5E4138D0446A39 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					6CABCBE1B542A98D02DAF29F = {
+						DevelopmentTeam = HQSN7HX89U;
+					};
+					9A911DD31C1BCAB9B1429573 = {
+						DevelopmentTeam = HQSN7HX89U;
+					};
+				};
+			};
+			buildConfigurationList = E3919766B0EF37A98A7CE7BC /* Build configuration list for PBXProject "FormChecker" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 1ABB436C1BA356F45C1C7980;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 411E20D76F118EA24776D582 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9A911DD31C1BCAB9B1429573 /* FormChecker */,
+				6CABCBE1B542A98D02DAF29F /* FormCheckerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		61CADEC7189423D092F9111C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A6B660884DC3AEAFD024B1D0 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		083D4B1EC66E3107A1F578C5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				275BEA365F458AA1F8AFF3AC /* FormAnalyzerTests.swift in Sources */,
+				FEE70721676A5FB8899FBC59 /* OverlayCompositorTests.swift in Sources */,
+				DFCFBE7F167BAA1015059A31 /* PoseGeometryTests.swift in Sources */,
+				FE87CC4C9495312BA90D4EAD /* VisionToOverlayTransformTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8E0F20C43B6A0552D51BBC65 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7911227D80F41852DDC64954 /* CameraPermissionView.swift in Sources */,
+				78F38F8CA574B3DB195D5134 /* CameraPreviewView.swift in Sources */,
+				B43A5A2EDCA6BE4865890BB4 /* CaptureSessionManager.swift in Sources */,
+				0993D9AA2F2543371DD50723 /* ExerciseType.swift in Sources */,
+				A09DB63654CD07A13E22898B /* FormAnalyzer.swift in Sources */,
+				A73CAF3BCC26A704A9D72EAF /* FormCheckerApp.swift in Sources */,
+				22BA275B414B64FB2FF8AD78 /* FormEvaluation.swift in Sources */,
+				F074BB46C5DA20DC950FBEA8 /* FrameThrottle.swift in Sources */,
+				31370DF3B2CD0EC2CA84BF9E /* LiveFormCheckView.swift in Sources */,
+				D2B611CA3AFAA3E32DB0FEB6 /* OneEuroFilter.swift in Sources */,
+				4B5B58D7C245E2154BA6D601 /* OverlayVideoRecorder.swift in Sources */,
+				F25D2C89FFA87BE70CF462E4 /* PoseGeometry.swift in Sources */,
+				8E7D1C291D41FE4387BC8197 /* PoseSnapshot.swift in Sources */,
+				C70916ACA74A9C93D0652F92 /* SkeletonOverlayView.swift in Sources */,
+				04270B2B4774E6DF1C81C58C /* VisionToOverlayTransform.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5C96B19D6C29AD6BCDEF2B1C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9A911DD31C1BCAB9B1429573 /* FormChecker */;
+			targetProxy = 516C37BD8EA04794C37BC987 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		320B2FF9AAC4DD5CDEB18B6E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "iameyad.dev.form-checkerTests";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FormChecker.app/FormChecker";
+			};
+			name = Release;
+		};
+		395984934EA51314F8A1B8C5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = HQSN7HX89U;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		67633D561C83A28C2516888D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Form Checker";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Camera access is required to detect your body pose and provide live squat and deadlift form feedback.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Photo Library access is required to save recorded form check videos with your posture overlay.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "iameyad.dev.form-checker";
+				PRODUCT_NAME = FormChecker;
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8A0277AB2B7164456C9315C5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Form Checker";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Camera access is required to detect your body pose and provide live squat and deadlift form feedback.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Photo Library access is required to save recorded form check videos with your posture overlay.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "iameyad.dev.form-checker";
+				PRODUCT_NAME = FormChecker;
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B82670E1DE9DD106763D789E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "iameyad.dev.form-checkerTests";
+				SDKROOT = iphoneos;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FormChecker.app/FormChecker";
+			};
+			name = Debug;
+		};
+		DB82D39C1ED095AD6D1713EB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = HQSN7HX89U;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		001C0C3BA349CD5F37BA95C8 /* Build configuration list for PBXNativeTarget "FormCheckerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B82670E1DE9DD106763D789E /* Debug */,
+				320B2FF9AAC4DD5CDEB18B6E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3EC8DB16A56F40B430CFFDFD /* Build configuration list for PBXNativeTarget "FormChecker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				67633D561C83A28C2516888D /* Debug */,
+				8A0277AB2B7164456C9315C5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E3919766B0EF37A98A7CE7BC /* Build configuration list for PBXProject "FormChecker" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				395984934EA51314F8A1B8C5 /* Debug */,
+				DB82D39C1ED095AD6D1713EB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 442A061BEF5E4138D0446A39 /* Project object */;
+}
